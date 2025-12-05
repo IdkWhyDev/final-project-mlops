@@ -1,0 +1,8 @@
+jupyter
+dotenv
+pandas
+seaborn
+google-genai
+scikit-learn
+mlflow
+boto3
