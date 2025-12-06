@@ -59,12 +59,15 @@ class ModelEvaluator:
 
         if hasattr(classifier, "coef_"):
             importance = classifier.coef_[0]
-            
+
         elif hasattr(classifier, "feature_importances_"):
             importance = classifier.feature_importances_
 
+        elif hasattr(classifier, "feature_log_prob_"):
+            importance = classifier.feature_log_prob_[1] - classifier.feature_log_prob_[0]
+
         else:
-            return
+            return Image.new("RGB", (600, 400), "white")
 
         indices = np.argsort(importance)[::-1]
         top_features = [(feature_names[i], importance[i]) for i in indices[:top_n]]
@@ -119,7 +122,7 @@ class ModelEvaluator:
             y_proba = self.grid_result.decision_function(X_test)
         
         else:
-            return
+            return Image.new("RGB", (600, 400), "white")
 
         fpr, tpr, _ = roc_curve(y_test, y_proba)
         auc_score = auc(fpr, tpr)
