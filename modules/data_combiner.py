@@ -10,14 +10,18 @@ from config.config import Config
 
 
 class DatasetMerger:
-    def __init__(self, csv_paths, scrapped_json_path, output_path):
-        self.csv_paths = csv_paths
-        self.scrapped_json_path = scrapped_json_path
-        self.output_path = output_path
-        self.data = []
+    def __init__(self, csv_paths, json_path) -> None:
+        self.__csv_paths = csv_paths
+        self.__json_path = json_path
 
-    def load_from_csv(self):
-        for path in self.csv_paths:
+        self.data = []
+        
+        self.__load_csv()
+        self.__load_json()
+
+
+    def __load_csv(self) -> None:
+        for path in self.__csv_paths:
             with open(path, "r", encoding="utf-8") as f:
                 reader = csv.DictReader(f)
                 for row in reader:
@@ -25,22 +29,18 @@ class DatasetMerger:
                     l = row.get("label", "")
                     self.data.append({"comment": c, "label": l})
 
-    def load_scrapped_json(self):
-        with open(self.scrapped_json_path, "r", encoding="utf-8") as f:
+
+    def __load_json(self) -> None:
+        with open(self.__json_path, "r", encoding="utf-8") as f:
             scrapped = json.load(f)
         self.data.extend(scrapped)
 
-    def save_output(self):
-        with open(self.output_path, "w", encoding="utf-8") as f:
-            json.dump(self.data, f, ensure_ascii=False, indent=4)
 
-    def run(self):
-        self.load_from_csv()
-        self.load_scrapped_json()
-        self.save_output()
-        return self.data
+    def save_output(self, output_path: str) -> None:
+        with open(output_path, "w", encoding="utf-8") as f:
+            json.dump(self.data, f, ensure_ascii=False, indent=4)
 
 
 if __name__ == "__main__":
-    merger = DatasetMerger(Config.CSV_PATHS, Config.SCRAPPED_JSON, Config.OUTPUT_JSON)
-    result = merger.run()
+    merger = DatasetMerger(Config.RAW_CSV_DATASET_PATH, Config.RAW_JSON_DATASET_PATH)
+    merger.save_output(Config.RAW_COMBINED_JSON_DATASET_PATH)
