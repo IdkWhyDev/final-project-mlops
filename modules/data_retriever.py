@@ -99,4 +99,4 @@ if __name__ == "__main__":
     labeled_comments = CommentsLabeler(os.getenv("YOUTUBE_API_KEY"))
     labeled_comments.classify(comment_texts)
     
-    export_json(labeled_comments, Config.RAW_JSON_DATASET)
+    export_json(labeled_comments, Config.RAW_JSON_DATASET_PATH)
